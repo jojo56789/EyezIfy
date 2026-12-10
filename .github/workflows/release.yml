@@ -38,7 +38,7 @@ jobs:
           EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
         run: |
           python -m pip install --upgrade castlabs-evs
-          python -m castlabs_evs.account reauth --account-name "$env:EVS_ACCOUNT_NAME" --passwd "$env:EVS_PASSWD"
+          python -m castlabs_evs.account -n reauth --account-name "$env:EVS_ACCOUNT_NAME" --passwd "$env:EVS_PASSWD"
 
       - name: Build and sign
         env:
