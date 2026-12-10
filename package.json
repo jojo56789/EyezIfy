@@ -1,0 +1,39 @@
+{
+  "name": "eyezify",
+  "productName": "EyezIfy",
+  "version": "1.0.0",
+  "author": "EyezIfy contributors",
+  "license": "UNLICENSED",
+  "description": "Playlist player for Spotify tracks with trim points and fades",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test.mjs",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "io.github.eyezify",
+    "productName": "EyezIfy",
+    "files": ["main.js", "preload.js", "audio.js", "app/**/*"],
+    "electronVersion": "45.5.0+wvcus",
+    "electronDownload": {
+      "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
+    },
+    "afterPack": "./scripts/evs-sign.js",
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "EyezIfy-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "EyezIfy-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases/archive/refs/tags/v45.5.0%2Bwvcus.tar.gz",
+    "electron-builder": "^26.18.0"
+  }
+}

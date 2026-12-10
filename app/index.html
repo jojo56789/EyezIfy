@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EyezIfy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="backdrop"></div>
+  <canvas id="ambient" hidden></canvas>
+
+  <section id="setup" hidden>
+    <div class="setup-card">
+      <div class="brand big"><span class="logo"></span>EyezIfy</div>
+      <h1>Connect Spotify</h1>
+      <ol>
+        <li>Open <b>developer.spotify.com/dashboard</b> and create an app (tick <i>Web API</i> and <i>Web Playback SDK</i>).</li>
+        <li>Add this Redirect URI: <code id="redirect"></code></li>
+        <li>Paste the app's Client ID below.</li>
+      </ol>
+      <input id="clientId" placeholder="Client ID" autocomplete="off" spellcheck="false">
+      <button id="connect" class="btn primary wide">Connect with Spotify</button>
+      <p class="hint">Playback requires Spotify Premium.</p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <aside>
+      <div class="brand"><span class="logo"></span>EyezIfy</div>
+      <span class="side-ind" aria-hidden="true"></span>
+      <button id="homeBtn" class="pl nav">Home</button>
+      <button id="statsBtn" class="pl nav">Statistics</button>
+      <div class="side-head">
+        <span class="side-label">Your playlists</span>
+        <button id="newPl" class="icon-btn sm" title="New playlist"></button>
+      </div>
+      <nav id="playlists"></nav>
+      <div class="side-foot">
+        <button id="openSettings" class="btn ghost">Settings</button>
+        <button id="logout" class="link">Disconnect</button>
+      </div>
+    </aside>
+
+    <main id="view"></main>
+
+    <section id="panel" hidden>
+      <div class="panel-np">
+        <img id="pnArt" alt="">
+        <div class="panel-np-text"><div id="pnFrom"></div><div id="pnTitle"></div><div id="pnArtist"></div></div>
+      </div>
+      <div class="panel-tabs">
+        <button data-tab="lyrics">Lyrics</button>
+        <button data-tab="artist">Artist</button>
+        <button id="fullBtn" class="icon-btn sm" title="Big lyrics (Esc to leave)"></button>
+      </div>
+      <div id="lyricsBody" class="panel-body"></div>
+      <div id="artistBody" class="panel-body"></div>
+    </section>
+
+    <footer id="player">
+      <div class="np">
+        <div class="np-art"><img id="npArt" alt=""></div>
+        <div class="np-text"><div id="npTitle">Nothing playing</div><div id="npArtist"></div></div>
+      </div>
+      <div class="center">
+        <div class="ctrls">
+          <button id="shuffle" class="icon-btn mode" title="Shuffle"></button>
+          <button id="prev" class="icon-btn" title="Previous"></button>
+          <button id="play" class="play-btn" title="Play / Pause (Space)"></button>
+          <button id="next" class="icon-btn" title="Next"></button>
+          <button id="repeat" class="icon-btn mode" title="Repeat"></button>
+        </div>
+        <div class="progress">
+          <span id="pos">0:00</span>
+          <div id="bar"><div id="trim"></div><div id="fill"></div></div>
+          <span id="dur">0:00</span>
+        </div>
+      </div>
+      <div class="vol"><button id="panelBtn" class="icon-btn mode" title="Lyrics and artist"></button><button id="volIcon" class="icon-btn sm" title="Mute"></button><input id="vol" type="range" min="0" max="100"></div>
+    </footer>
+  </div>
+
+  <dialog id="editor">
+    <form id="editForm">
+      <div class="ed-head"><img id="edArt" alt=""><div><div id="edTitle"></div><div id="edMeta"></div></div></div>
+      <div class="trimviz" id="trimviz"><div class="tv-region"></div></div>
+      <div class="tv-labels"><span id="tvStart"></span><span id="tvEnd"></span></div>
+      <div class="ed-grid">
+        <label>Start at<input name="start" placeholder="0:00" autocomplete="off"></label>
+        <label>End at<input name="end" placeholder="song end" autocomplete="off"></label>
+        <label class="span">Fade in <output name="fiOut"></output><input name="fadeIn" type="range" min="0" max="15" step="0.5"></label>
+        <label class="span">Fade out <output name="foOut"></output><input name="fadeOut" type="range" min="0" max="15" step="0.5"></label>
+      </div>
+      <div class="ed-actions">
+        <button type="button" id="edCancel" class="btn ghost">Cancel</button>
+        <button class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings">
+    <h2>Settings</h2>
+    <h3>Accent color</h3>
+    <div id="swatches" class="swatches"></div>
+    <label class="toggle">
+      <span><b>Liquid glass</b><small>See-through, frosted panels.</small></span>
+      <input type="checkbox" id="optGlass"><i></i>
+    </label>
+    <label class="toggle">
+      <span><b>Match the cover</b><small>Accent color follows the cover of the current song.</small></span>
+      <input type="checkbox" id="optAdaptive"><i></i>
+    </label>
+    <h3>Background</h3>
+    <div class="seg" id="bgMode">
+      <button data-bg="off">Off</button>
+      <button data-bg="orbs">Orbs</button>
+      <button data-bg="aurora">Aurora</button>
+      <button data-bg="dust">Dust</button>
+    </div>
+    <label class="field">Intensity <output></output>
+      <input type="range" id="bgIntensity" min="10" max="100" step="5">
+    </label>
+    <label class="field">Speed <output></output>
+      <input type="range" id="bgSpeed" min="0" max="100" step="5">
+    </label>
+    <label class="toggle linux-only">
+      <span><b>Pulse with the music</b><small>The background breathes with the song. Uses the same audio listening as held-note detection.</small></span>
+      <input type="checkbox" id="optBgReact"><i></i>
+    </label>
+    <h3>Lyrics</h3>
+    <div class="seg" id="lyricMode">
+      <button data-mode="line">Line</button>
+      <button data-mode="word">Word by word</button>
+      <button data-mode="letter">Letter by letter</button>
+    </div>
+    <label class="toggle">
+      <span><b>Reveal as sung</b><small>Words stay hidden until they're sung.</small></span>
+      <input type="checkbox" id="optReveal"><i></i>
+    </label>
+    <label class="toggle linux-only">
+      <span><b>Detect held notes from the audio</b><small>Listens to EyezIfy's own playback and stretches words that are held. Linux only; nothing is saved.</small></span>
+      <input type="checkbox" id="optHold"><i></i>
+    </label>
+    <label class="field">Lyrics timing <output></output>
+      <input type="range" id="lyricOffset" min="-500" max="500" step="50">
+    </label>
+    <div class="linux-only">
+    <h3>Discord</h3>
+    <label class="toggle">
+      <span><b>Lower music when someone talks</b><small>Listens to the Discord app's audio while you're in a call.</small></span>
+      <input type="checkbox" id="optDuck"><i></i>
+    </label>
+    <label class="field">Music volume while talking <output></output>
+      <input type="range" id="duckLevel" min="0" max="80" step="5">
+    </label>
+    <p id="voiceStatus" class="status"></p>
+    </div>
+    <div class="ed-actions"><button id="setDone" class="btn primary">Done</button></div>
+  </dialog>
+
+  <div id="menu" class="menu" hidden></div>
+  <div id="chartTip" role="tooltip" hidden></div>
+  <div id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
