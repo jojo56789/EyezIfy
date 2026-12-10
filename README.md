@@ -49,8 +49,10 @@ The app uses [castlabs Electron](https://github.com/castlabs/electron-releases),
 1. Create a free EVS account: `pip install castlabs-evs` then `python -m castlabs_evs.account signup`.
 2. In the GitHub repo, add the secrets `EVS_ACCOUNT_NAME` and `EVS_PASSWD`
    (Settings → Secrets and variables → Actions).
-3. Push a version tag: `git tag v1.0.0 && git push origin v1.0.0`.
-   GitHub Actions builds, signs and publishes the release (`.github/workflows/release.yml`).
+3. Run the workflow by hand: Actions → **Release Windows build** → **Run workflow**, enter a tag like `v1.0.1`.
+   It builds, signs and publishes the release (`.github/workflows/release.yml`).
+
+Or build locally with a logged-in EVS account: `EVS_SIGN=1 npm run dist:win`, then upload `dist/*.exe` to a release.
 
 ## Data and privacy
 

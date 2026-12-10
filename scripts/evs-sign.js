@@ -1,4 +1,5 @@
-// electron-builder afterPack hook: VMP-sign the packaged app with castlabs EVS.
+// electron-builder afterSign hook: VMP-sign the packaged app with castlabs EVS.
+// (afterSign, not afterPack: electron-builder edits the .exe after afterPack, which breaks the signature.)
 // Without this signature Widevine on Windows/macOS is refused, so Spotify songs won't play.
 // Needs `pip install castlabs-evs` and a logged-in EVS account (CI does `account reauth` first).
 const { execFileSync } = require('child_process');

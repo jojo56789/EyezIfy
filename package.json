@@ -19,7 +19,7 @@
     "electronDownload": {
       "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
     },
-    "afterPack": "./scripts/evs-sign.js",
+    "afterSign": "./scripts/evs-sign.js",
     "win": {
       "target": ["nsis", "portable"]
     },
