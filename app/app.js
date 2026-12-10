@@ -304,7 +304,6 @@ function render(enter = false) {
         ${covers.length >= 4 ? covers.map((c) => art(c)).join('') : art(covers[0])}
       </div>
       <div class="hero-info">
-        <span class="eyebrow">Playlist</span>
         <h1 class="pl-title" contenteditable="plaintext-only" spellcheck="false">${esc(p.name)}</h1>
         <div class="hero-meta">${p.tracks.length} ${p.tracks.length === 1 ? 'song' : 'songs'}, ${fmt(total)}</div>
       </div>
