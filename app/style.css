@@ -1,6 +1,6 @@
 /* registered so theme changes cross-fade instead of snapping */
-@property --a1 { syntax: '<color>'; inherits: true; initial-value: #8b5cf6; }
-@property --a2 { syntax: '<color>'; inherits: true; initial-value: #ec4899; }
+@property --a1 { syntax: '<color>'; inherits: true; initial-value: #ffae42; }
+@property --a2 { syntax: '<color>'; inherits: true; initial-value: #ff5a36; }
 
 :root {
   --bg: #0c0c0e;
@@ -11,11 +11,11 @@
   --text: #ededef;
   --muted: #8f8f98;
   --dim: #5f5f68;
-  --a1: #8b5cf6;
-  --a2: #ec4899;
+  --a1: #ffae42;
+  --a2: #ff5a36;
   --on-accent: #0b0b0c;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --num: Figtree, system-ui, sans-serif;
+  --num: "Bricolage Grotesque", system-ui, sans-serif;
   color-scheme: dark;
   transition: --a1 1s var(--ease), --a2 1s var(--ease);
 }
@@ -27,7 +27,7 @@ html, body { height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font: 400 14px/1.5 Figtree, system-ui, sans-serif;
+  font: 400 14px/1.5 "Bricolage Grotesque", system-ui, sans-serif;
   font-variant-numeric: tabular-nums; /* times and counts line up */
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -711,13 +711,7 @@ body.glass .stats { background: linear-gradient(180deg, color-mix(in srgb, var(-
 .btn { position: relative; overflow: hidden; isolation: isolate; transition: transform 0.3s var(--pop), background 0.2s, border-color 0.2s, box-shadow 0.3s var(--ease); }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: scale(0.96); transition-duration: 0.08s; }
-.btn.primary:hover { box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--a1) 80%, transparent); }
-.btn.primary::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
-  transform: translateX(-110%); transition: transform 0.7s var(--ease);
-}
-.btn.primary:hover::after { transform: translateX(110%); }
+.btn.primary:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 60%, transparent), 0 0 28px -4px color-mix(in srgb, var(--a1) 75%, transparent); }
 .btn.ghost:hover { border-color: color-mix(in srgb, var(--text) 20%, var(--line)); }
 .btn svg { transition: transform 0.35s var(--pop); }
 .btn:hover svg { transform: rotate(90deg); } /* plus icons turn */
@@ -842,6 +836,73 @@ body.glass #bar, body.glass .toggle input:not(:checked) + i { background: rgba(2
 body.glass input[type=range] { --track: rgba(255, 255, 255, 0.16); }
 body.glass #trim { background: rgba(255, 255, 255, 0.22); }
 body.glass dialog::backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); }
+
+/* ---------- after-hours pass: the accent is a light source, and lit things glow */
+:root {
+  --glow: color-mix(in srgb, var(--a1) 55%, transparent);
+  --glow-soft: color-mix(in srgb, var(--a1) 22%, transparent);
+  /* surfaces pick up a trace of the light instead of sitting on neutral grey */
+  --bg: color-mix(in oklab, var(--a1) 3%, #08080a);
+  --surface: color-mix(in oklab, var(--a1) 5%, #121214);
+  --raised: color-mix(in oklab, var(--a1) 7%, #1a1a1d);
+  --hover: color-mix(in oklab, var(--a1) 9%, #1f1f23);
+  --line: color-mix(in oklab, var(--a1) 10%, #25252a);
+}
+body { font-variation-settings: 'opsz' 14; letter-spacing: 0.005em; }
+.pl-title, .home-head h1, .stats-head h1, .empty h2, .brand, .lyrics.synced, #app.lyrics-full #pnTitle, .artist h2, .kpi-v {
+  font-variation-settings: 'opsz' 96; letter-spacing: -0.045em;
+}
+.pl-title { text-shadow: 0 0 60px var(--glow-soft); }
+
+/* panels: a faint lit rim along the top edge, like light catching glass */
+aside, main, #panel { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--a1) 14%, transparent); }
+
+/* logo: two pupils that glow */
+.logo { background: var(--a1); box-shadow: 0 0 18px -2px var(--glow), 0 0 4px var(--glow); border-radius: 7px 7px 12px 12px; }
+
+/* play: the brightest thing on screen */
+.play-btn { box-shadow: 0 0 22px -6px color-mix(in srgb, var(--text) 40%, transparent); }
+.play-btn.xl, .card-play, .tile-play { box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 50%, transparent), 0 0 30px -4px var(--glow), 0 8px 24px -10px var(--glow); }
+.play-btn.xl:hover { box-shadow: 0 0 0 1px var(--a1), 0 0 44px 0 var(--glow), 0 0 90px -10px var(--glow-soft); }
+
+/* progress: a filament */
+#fill { background: var(--a1); box-shadow: 0 0 10px var(--glow), 0 0 2px var(--a1); }
+#fill::after { background: #fff; box-shadow: 0 0 10px 2px var(--glow); }
+input[type=range] { background: linear-gradient(90deg, var(--a1) var(--fill, 0%), var(--track) var(--fill, 0%)); }
+input[type=range]::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 10px 1px var(--glow); }
+
+/* what's playing / selected carries the light */
+.row.now { background-color: color-mix(in srgb, var(--a1) 9%, transparent); box-shadow: inset 2px 0 0 var(--a1), inset 18px 0 24px -20px var(--glow); }
+.row.now .tn, .pl.active .pl-name { text-shadow: 0 0 14px var(--glow); }
+.side-ind::before { box-shadow: 0 0 10px 1px var(--glow); }
+.eq i { box-shadow: 0 0 6px var(--glow); border-radius: 1px; }
+.icon-btn.on, .icon-btn.mode.on { color: var(--a1); filter: drop-shadow(0 0 6px var(--glow)); }
+.icon-btn.mode::before { box-shadow: 0 0 6px 1px var(--glow); }
+.toggle input:checked + i { box-shadow: 0 0 16px -2px var(--glow); }
+.swatch span { box-shadow: 0 0 10px -1px var(--s1); }
+.swatch.on { box-shadow: 0 0 16px -6px var(--s1); }
+.status.live::before { box-shadow: 0 0 8px 1px var(--glow); }
+.bar i { box-shadow: 0 0 14px -4px var(--glow); }
+.share i { box-shadow: 0 0 8px var(--glow); }
+input:focus { box-shadow: 0 0 0 3px var(--glow-soft); }
+
+/* covers cast colored light onto the panel behind them */
+.hero-cover { box-shadow: 0 0 80px -20px var(--glow), 0 24px 50px -18px rgba(0, 0, 0, 0.8); }
+#app.lyrics-full .panel-np img { box-shadow: 0 0 120px -30px var(--glow), 0 24px 60px -18px rgba(0, 0, 0, 0.8); }
+.card:hover .card-art { box-shadow: 0 0 40px -14px var(--glow), 0 16px 30px -14px rgba(0, 0, 0, 0.7); }
+.np-art.on { box-shadow: 0 0 24px -6px var(--glow); }
+
+/* lyrics: the sung line is lit, not just white */
+.lyrics.synced p.on { text-shadow: 0 0 18px var(--glow), 0 0 42px var(--glow-soft); filter: none; }
+
+/* varied corners by role instead of one radius everywhere */
+.btn { border-radius: 999px; }
+.row, .pl { border-radius: 4px; }
+aside, main, #panel { border-radius: 14px; }
+dialog { box-shadow: 0 0 0 1px var(--line), 0 0 80px -30px var(--glow), 0 24px 64px rgba(0, 0, 0, 0.6); }
+
+/* ambient background shows more when on */
+#ambient { opacity: 0.75; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

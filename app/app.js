@@ -45,16 +45,19 @@ store.repeat ||= 'off'; // 'off' | 'all' | 'one'
 const save = () => localStorage.setItem('eyezify', JSON.stringify(store));
 
 // ---------- appearance
+// light sources, not a UI kit palette: each one should read as something glowing in a dark room
 const THEMES = {
-  violet: ['#8b5cf6', '#ec4899'],
-  ocean: ['#3b82f6', '#22d3ee'],
-  sunset: ['#f59e0b', '#ef4444'],
-  emerald: ['#10b981', '#a3e635'],
-  rose: ['#f43f5e', '#c084fc'],
-  mono: ['#a1a1aa', '#52525b'],
+  sodium: ['#ffae42', '#ff5a36'],
+  neon: ['#ff3d71', '#ff9b3d'],
+  blacklight: ['#a07cff', '#ff5fd2'],
+  ice: ['#5ee2ff', '#4d7cff'],
+  acid: ['#c8ff3d', '#3dffb0'],
+  ghost: ['#e4e2dc', '#8c8a96'],
 };
-store.theme ||= 'violet';
-store.custom ||= '#8b5cf6';
+// old theme names -> their closest new light
+const OLD_THEMES = { violet: 'blacklight', ocean: 'ice', sunset: 'sodium', emerald: 'acid', rose: 'neon', mono: 'ghost' };
+store.theme = OLD_THEMES[store.theme] || store.theme || 'sodium';
+store.custom ||= '#ffae42';
 store.duckLevel ??= 0.3;
 // 'off' | 'orbs' | 'aurora' | 'dust'. Off by default (calm look); turned off once for people who had the old default.
 if (!store.bgCalm) { store.bg = 'off'; store.bgCalm = true; }
