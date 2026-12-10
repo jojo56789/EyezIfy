@@ -1,6 +1,6 @@
 // Animated background behind the app: drifting glow orbs, aurora bands or floating dust.
 // Drawn small on a canvas and blurred by CSS, so it costs little. Colors follow the theme
-// (--a1/--a2/--a3, which also follow the cover when that setting is on).
+// (--a1/--a2, which also follow the cover when that setting is on).
 
 // Smooth wandering position (0..1) for orb number `seed` at time t; stays away from the edges.
 export function orbAt(seed, t) {
@@ -14,7 +14,7 @@ export function createAmbient(canvas) {
   const ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let opts = { mode: 'off', intensity: 0.5, speed: 0.4 };
-  let colors = ['#8b5cf6', '#ec4899', '#22d3ee'];
+  let colors = ['#ffae42', '#ff5a36', '#ffae42'];
   let target = 0; // music pulse, 0..~1.5
   let level = 0;
   let t = Math.random() * 100;
@@ -32,13 +32,16 @@ export function createAmbient(canvas) {
     canvas.width = Math.max(1, Math.floor(innerWidth * scale));
     canvas.height = Math.max(1, Math.floor(innerHeight * scale));
     canvas.style.filter = opts.mode === 'dust' ? 'blur(0.6px)' : 'blur(40px) saturate(1.2)';
+    canvas.style.zIndex = opts.mode === 'dust' ? '50' : ''; // dust floats over the panels; glows stay behind
   }
 
   function readColors(now) {
     if (now - colorsAt < 500) return;
     colorsAt = now;
     const cs = getComputedStyle(document.documentElement);
-    colors = ['--a1', '--a2', '--a3'].map((v, i) => cs.getPropertyValue(v).trim() || colors[i]);
+    const a1 = cs.getPropertyValue('--a1').trim() || colors[0];
+    const a2 = cs.getPropertyValue('--a2').trim() || colors[1];
+    colors = [a1, a2, a1]; // only the theme's two colors, so nothing off-theme shows up
   }
 
   function draw(dt, now) {

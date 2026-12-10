@@ -325,9 +325,7 @@ dialog[open]::backdrop { animation: fade-in 0.25s var(--ease); }
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- entrance when switching playlists */
-.enter .row:not(.head), .enter .hero > *, .enter .empty > * { animation: rise 0.35s var(--ease) both; }
-.enter .row:not(.head) { animation-delay: calc(var(--i) * 15ms + 40ms); }
+/* ---------- home cards fade in as they load (page changes use the view transition below) */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- home dashboard */
@@ -478,7 +476,6 @@ dialog[open]::backdrop { animation: fade-in 0.25s var(--ease); }
 .seg button.on { color: var(--text); }
 .artist-hero { position: relative; border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: var(--raised); }
 .artist-hero img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 0.8s var(--ease); }
-.artist-hero:hover img { transform: scale(1.04); }
 .artist-hero-text { position: absolute; inset: auto 0 0; padding: 48px 16px 14px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
 .artist-hero:not(:has(img)) .artist-hero-text { position: static; background: none; padding: 16px; }
 .artist-hero-text span { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.75); }
@@ -576,7 +573,6 @@ body.glass .home-search { background-color: rgba(255, 255, 255, 0.08); border-co
 .rec .dur { text-align: right; }
 .rec .btn { height: 30px; padding: 0 14px; border-radius: 999px; opacity: 0.85; }
 .rec:hover .btn { opacity: 1; }
-.rec:hover .row-art { transform: scale(1.07); }
 
 /* ---------- right panel: where it's playing from */
 #pnFrom { font-size: 11px; font-weight: 600; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -640,10 +636,6 @@ main:hover::-webkit-scrollbar-thumb, .panel-body:hover::-webkit-scrollbar-thumb,
 .chart-card { padding: 18px 18px 14px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); margin-bottom: 12px; min-width: 0; }
 .chart-card h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 .chart-card > p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-.enter .kpi, .enter .chart-card { animation: rise 0.45s var(--ease) both; }
-.enter .kpi:nth-child(2) { animation-delay: 40ms; }
-.enter .kpi:nth-child(3) { animation-delay: 80ms; }
-.enter .kpi:nth-child(4) { animation-delay: 120ms; }
 
 /* bars: one series in the accent color, <= 24px wide, 4px rounded tops on a square baseline, 2px gaps */
 .bars { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; height: 150px; border-bottom: 1px solid var(--line); padding-top: 18px; }
@@ -682,7 +674,6 @@ main:hover::-webkit-scrollbar-thumb, .panel-body:hover::-webkit-scrollbar-thumb,
 .top-song .ti { min-width: 0; }
 .top tbody tr { transition: background-color 0.15s; }
 .top tbody tr:hover { background-color: var(--hover); }
-.enter .top tbody tr { animation: rise 0.4s var(--ease) both; animation-delay: calc(var(--i) * 30ms + 100ms); }
 .top-artists { list-style: none; padding: 0; display: grid; gap: 12px; }
 .ta-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 5px; }
 .ta-row span:last-child { color: var(--muted); }
@@ -714,8 +705,6 @@ body.glass .stats { background: linear-gradient(180deg, color-mix(in srgb, var(-
 .btn.primary:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 60%, transparent), 0 0 28px -4px color-mix(in srgb, var(--a1) 75%, transparent); }
 .btn.ghost:hover { border-color: color-mix(in srgb, var(--text) 20%, var(--line)); }
 .btn svg { transition: transform 0.35s var(--pop); }
-.btn:hover svg { transform: rotate(90deg); } /* plus icons turn */
-#openSettings:hover svg { transform: translateX(1px) scale(1.08); }
 
 /* icon buttons: a soft circle grows from the center (no pseudo-elements: those carry the mode dot and "1" badge) */
 .icon-btn {
@@ -729,12 +718,6 @@ body.glass .stats { background: linear-gradient(180deg, color-mix(in srgb, var(-
 #prev svg { transform: scaleX(-1); }
 #prev:hover svg { transform: scaleX(-1) translateX(2px); }
 #prev:active svg { transform: scaleX(-0.82) scaleY(0.82); }
-#shuffle:hover svg { transform: rotate(-10deg) scale(1.08); }
-#repeat:hover svg { transform: rotate(180deg); transition-duration: 0.6s; }
-#panelBtn:hover svg, #fullBtn:hover svg { transform: scale(1.12); }
-[data-act="rm"]:hover svg, [data-act="delpl"]:hover svg { animation: wiggle 0.45s var(--ease); }
-[data-act="edit"]:hover svg, [data-act="plset"]:hover svg { transform: translateY(-1px) scale(1.06); }
-@keyframes wiggle { 25% { transform: rotate(-12deg); } 60% { transform: rotate(9deg); } }
 
 /* play buttons: grow with a soft ring, squish on press */
 .play-btn { transition: transform 0.35s var(--pop), box-shadow 0.35s var(--ease); }
@@ -742,10 +725,6 @@ body.glass .stats { background: linear-gradient(180deg, color-mix(in srgb, var(-
 .play-btn.xl:hover { box-shadow: 0 0 0 8px color-mix(in srgb, var(--a1) 22%, transparent); }
 .play-btn:active { transform: scale(0.92); transition-duration: 0.08s; }
 
-/* spotlight: rows, cards and sidebar items glow softly under the cursor (--mx/--my set in app.js) */
-.row:not(.head):hover, .pl:hover, .card:hover .card-art {
-  background-image: radial-gradient(220px circle at var(--mx, -500px) var(--my, -500px), color-mix(in srgb, var(--a1) 13%, transparent), transparent 70%);
-}
 .pl { position: relative; z-index: 1; transition: background-color 0.2s; }
 .pl.active:hover { background-color: transparent; } /* the sliding highlight already marks it */
 /* sliding highlight behind the active sidebar item (positioned by moveSideInd in app.js) */
@@ -758,12 +737,9 @@ body.glass .stats { background: linear-gradient(180deg, color-mix(in srgb, var(-
 .side-ind::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 3px; border-radius: 3px; background: var(--a1); }
 body.glass .side-ind { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2); }
 .pl-cover { transition: transform 0.35s var(--pop); }
-.pl:hover .pl-cover { transform: scale(1.06); }
 .pl.nav svg { transition: transform 0.35s var(--pop); }
-.pl.nav:hover svg { transform: translateY(-1px) scale(1.08); }
 
 .row-art { transition: transform 0.35s var(--pop); }
-.row:hover .row-art { transform: scale(1.07); }
 .row-actions { transform: translateX(6px); transition: opacity 0.2s, transform 0.3s var(--pop); }
 .row:hover .row-actions, .row:focus-within .row-actions { transform: none; }
 .row-play svg { transition: transform 0.3s var(--pop); }
@@ -772,7 +748,6 @@ body.glass .side-ind { background: rgba(255, 255, 255, 0.12); box-shadow: inset 
 .card-art { transition: transform 0.4s var(--pop), box-shadow 0.4s var(--ease); }
 .card:hover .card-art { transform: translateY(-4px); box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.7); }
 .card-art > img { transition: transform 0.7s var(--ease); }
-.card:hover .card-art > img { transform: scale(1.05); }
 .card-play, .card-add { transition: opacity 0.2s, transform 0.35s var(--pop); }
 .card-play:hover { transform: scale(1.1) !important; }
 
@@ -799,9 +774,7 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.45); }
 .toggle:active i::after { transform: scaleX(1.25); }
 .toggle:active input:checked + i::after { transform: translateX(14px) scaleX(1.25); }
 .swatch span { transition: transform 0.35s var(--pop); }
-.swatch:hover span { transform: scale(1.25); }
-.menu button { transition: background 0.15s, padding-left 0.25s var(--pop); }
-.menu button:hover { padding-left: 12px; }
+.menu button { transition: background 0.15s; }
 .link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color 0.2s, background-size 0.3s var(--ease); }
 .link:hover { background-size: 100% 1px; }
 
@@ -837,72 +810,49 @@ body.glass input[type=range] { --track: rgba(255, 255, 255, 0.16); }
 body.glass #trim { background: rgba(255, 255, 255, 0.22); }
 body.glass dialog::backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); }
 
-/* ---------- after-hours pass: the accent is a light source, and lit things glow */
+/* ---------- glow: only what is sounding right now gives off light
+   (progress bar, playing row, sung lyric line); everything else stays matte */
 :root {
-  --glow: color-mix(in srgb, var(--a1) 55%, transparent);
-  --glow-soft: color-mix(in srgb, var(--a1) 22%, transparent);
-  /* surfaces pick up a trace of the light instead of sitting on neutral grey */
-  --bg: color-mix(in oklab, var(--a1) 3%, #08080a);
-  --surface: color-mix(in oklab, var(--a1) 5%, #121214);
-  --raised: color-mix(in oklab, var(--a1) 7%, #1a1a1d);
-  --hover: color-mix(in oklab, var(--a1) 9%, #1f1f23);
-  --line: color-mix(in oklab, var(--a1) 10%, #25252a);
+  --glow: color-mix(in srgb, var(--a1) 50%, transparent);
+  /* neutral surfaces: warm accents mixed into dark grey turn brown */
+  --bg: #08080a;
+  --surface: #131316;
+  --raised: #1b1b1f;
+  --hover: #222227;
+  --line: #2a2a30;
 }
 body { font-variation-settings: 'opsz' 14; letter-spacing: 0.005em; }
 .pl-title, .home-head h1, .stats-head h1, .empty h2, .brand, .lyrics.synced, #app.lyrics-full #pnTitle, .artist h2, .kpi-v {
   font-variation-settings: 'opsz' 96; letter-spacing: -0.045em;
 }
-.pl-title { text-shadow: 0 0 60px var(--glow-soft); }
+.logo { border-radius: 7px 7px 12px 12px; }
 
-/* panels: a faint lit rim along the top edge, like light catching glass */
-aside, main, #panel { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--a1) 14%, transparent); }
-
-/* logo: two pupils that glow */
-.logo { background: var(--a1); box-shadow: 0 0 18px -2px var(--glow), 0 0 4px var(--glow); border-radius: 7px 7px 12px 12px; }
-
-/* play: the brightest thing on screen */
-.play-btn { box-shadow: 0 0 22px -6px color-mix(in srgb, var(--text) 40%, transparent); }
-.play-btn.xl, .card-play, .tile-play { box-shadow: 0 0 0 1px color-mix(in srgb, var(--a1) 50%, transparent), 0 0 30px -4px var(--glow), 0 8px 24px -10px var(--glow); }
-.play-btn.xl:hover { box-shadow: 0 0 0 1px var(--a1), 0 0 44px 0 var(--glow), 0 0 90px -10px var(--glow-soft); }
-
-/* progress: a filament */
-#fill { background: var(--a1); box-shadow: 0 0 10px var(--glow), 0 0 2px var(--a1); }
-#fill::after { background: #fff; box-shadow: 0 0 10px 2px var(--glow); }
+#fill { background: var(--a1); box-shadow: 0 0 8px var(--glow); }
+#fill::after { background: #fff; }
 input[type=range] { background: linear-gradient(90deg, var(--a1) var(--fill, 0%), var(--track) var(--fill, 0%)); }
-input[type=range]::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 10px 1px var(--glow); }
+input[type=range]::-webkit-slider-thumb { background: #fff; }
 
-/* what's playing / selected carries the light */
-.row.now { background-color: color-mix(in srgb, var(--a1) 9%, transparent); box-shadow: inset 2px 0 0 var(--a1), inset 18px 0 24px -20px var(--glow); }
-.row.now .tn, .pl.active .pl-name { text-shadow: 0 0 14px var(--glow); }
-.side-ind::before { box-shadow: 0 0 10px 1px var(--glow); }
-.eq i { box-shadow: 0 0 6px var(--glow); border-radius: 1px; }
-.icon-btn.on, .icon-btn.mode.on { color: var(--a1); filter: drop-shadow(0 0 6px var(--glow)); }
-.icon-btn.mode::before { box-shadow: 0 0 6px 1px var(--glow); }
-.toggle input:checked + i { box-shadow: 0 0 16px -2px var(--glow); }
-.swatch span { box-shadow: 0 0 10px -1px var(--s1); }
-.swatch.on { box-shadow: 0 0 16px -6px var(--s1); }
-.status.live::before { box-shadow: 0 0 8px 1px var(--glow); }
-.bar i { box-shadow: 0 0 14px -4px var(--glow); }
-.share i { box-shadow: 0 0 8px var(--glow); }
-input:focus { box-shadow: 0 0 0 3px var(--glow-soft); }
+.row.now { background-color: color-mix(in srgb, var(--a1) 8%, transparent); box-shadow: inset 2px 0 0 var(--a1); }
+.lyrics.synced p.on { text-shadow: 0 0 20px var(--glow); filter: none; }
 
-/* covers cast colored light onto the panel behind them */
-.hero-cover { box-shadow: 0 0 80px -20px var(--glow), 0 24px 50px -18px rgba(0, 0, 0, 0.8); }
-#app.lyrics-full .panel-np img { box-shadow: 0 0 120px -30px var(--glow), 0 24px 60px -18px rgba(0, 0, 0, 0.8); }
-.card:hover .card-art { box-shadow: 0 0 40px -14px var(--glow), 0 16px 30px -14px rgba(0, 0, 0, 0.7); }
-.np-art.on { box-shadow: 0 0 24px -6px var(--glow); }
-
-/* lyrics: the sung line is lit, not just white */
-.lyrics.synced p.on { text-shadow: 0 0 18px var(--glow), 0 0 42px var(--glow-soft); filter: none; }
-
-/* varied corners by role instead of one radius everywhere */
+/* corners by role: pill buttons, tight rows, round panels */
 .btn { border-radius: 999px; }
 .row, .pl { border-radius: 4px; }
 aside, main, #panel { border-radius: 14px; }
-dialog { box-shadow: 0 0 0 1px var(--line), 0 0 80px -30px var(--glow), 0 24px 64px rgba(0, 0, 0, 0.6); }
 
-/* ambient background shows more when on */
 #ambient { opacity: 0.75; }
+
+/* one wash, tied to what plays: playlist page and lyrics panel only */
+body:not(.glass) #view.pl-view {
+  background: radial-gradient(70% 420px at 0 0, color-mix(in srgb, var(--a1) 12%, transparent), transparent), var(--surface);
+  background-attachment: local;
+}
+#panel.tab-lyrics { background: radial-gradient(120% 50% at 50% 0, color-mix(in srgb, var(--a1) 12%, transparent), transparent), var(--surface); }
+body:not(.glass) .home, body:not(.glass) .stats { background: var(--surface); }
+.topbar { background: var(--raised); }
+#player { border-top: 1px solid var(--line); }
+body.glass #player, body.bg-on #player { border-top: 0; }
+.side-ind { background: var(--hover); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

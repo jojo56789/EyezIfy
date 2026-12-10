@@ -45,7 +45,7 @@ store.repeat ||= 'off'; // 'off' | 'all' | 'one'
 const save = () => localStorage.setItem('eyezify', JSON.stringify(store));
 
 // ---------- appearance
-// light sources, not a UI kit palette: each one should read as something glowing in a dark room
+// themes are named after light sources; a1 is the main glow, a2 the second color
 const THEMES = {
   sodium: ['#ffae42', '#ff5a36'],
   neon: ['#ff3d71', '#ff9b3d'],
@@ -251,7 +251,7 @@ function renderSidebar() {
   $('#playlists').innerHTML = store.playlists.map((p) => `
     <button class="pl ${p.id === store.sel ? 'active' : ''}" data-id="${p.id}">
       ${art(p.tracks[0]?.image, 'pl-cover')}
-      <div class="pl-text"><div class="pl-name">${esc(p.name)}</div><div class="pl-meta">${p.tracks.length} ${p.tracks.length === 1 ? 'song' : 'songs'} · ${fmt(p.tracks.reduce((a, t) => a + span(t), 0))}</div></div>
+      <div class="pl-text"><div class="pl-name">${esc(p.name)}</div><div class="pl-meta">${p.tracks.length} ${p.tracks.length === 1 ? 'song' : 'songs'}, ${fmt(p.tracks.reduce((a, t) => a + span(t), 0))}</div></div>
       ${p.id === pl ? '<span class="eq"><i></i><i></i><i></i></span>' : ''}
     </button>`).join('') || '<p class="side-empty">No playlists yet.</p>';
   $('#homeBtn').classList.toggle('active', store.sel == null);
@@ -304,7 +304,7 @@ function render(enter = false) {
       <div class="hero-info">
         <span class="eyebrow">Playlist</span>
         <h1 class="pl-title" contenteditable="plaintext-only" spellcheck="false">${esc(p.name)}</h1>
-        <div class="hero-meta">${p.tracks.length} ${p.tracks.length === 1 ? 'song' : 'songs'} · ${fmt(total)}</div>
+        <div class="hero-meta">${p.tracks.length} ${p.tracks.length === 1 ? 'song' : 'songs'}, ${fmt(total)}</div>
       </div>
     </header>
     <div class="toolbar">
@@ -635,7 +635,7 @@ async function renderPanel() {
         <div class="artist-hero-text"><span>Artist</span><h2>${esc(a.name)}</h2></div>
       </div>
       ${followers ? `<p class="artist-meta">${followers}</p>` : ''}
-      ${a.genres?.length ? `<p class="artist-meta">${a.genres.slice(0, 4).map(esc).join(' · ')}</p>` : ''}
+      ${a.genres?.length ? `<p class="artist-meta">${a.genres.slice(0, 4).map(esc).join(', ')}</p>` : ''}
       ${others ? `<p class="artist-meta">With ${others}</p>` : ''}
       ${d.wiki ? `<p class="artist-bio">${esc(d.wiki.extract)}</p>
         <a class="link" href="${esc(d.wiki.content_urls?.desktop?.page || '')}" target="_blank" rel="noopener">Read more on Wikipedia</a>` : ''}
@@ -1155,7 +1155,7 @@ function openEditor(t) {
   const f = $('#editForm');
   $('#edArt').src = t.image;
   $('#edTitle').textContent = t.name;
-  $('#edMeta').textContent = `${t.artists} · ${fmt(t.duration)}`;
+  $('#edMeta').textContent = `${t.artists}, ${fmt(t.duration)}`;
   f.start.value = t.start ? fmt(t.start) : '';
   f.end.value = t.end != null ? fmt(t.end) : '';
   f.fadeIn.value = t.fadeIn / 1000;
@@ -1177,7 +1177,7 @@ function syncOutputs() {
     viz.style.setProperty('--fi', `${Math.min(100, ((f.fadeIn.value * 1000) / len) * 100)}%`);
     viz.style.setProperty('--fo', `${Math.min(100, ((f.fadeOut.value * 1000) / len) * 100)}%`);
     $('#tvStart').textContent = fmt(start);
-    $('#tvEnd').textContent = `${fmt(Math.min(end, dur))} · plays ${fmt(len)}`;
+    $('#tvEnd').textContent = `${fmt(Math.min(end, dur))}, plays ${fmt(len)}`;
   }
   f.fiOut.value = `${f.fadeIn.value}s`;
   f.foOut.value = `${f.fadeOut.value}s`;
@@ -1346,14 +1346,6 @@ function bind() {
   // compact top bar once the playlist header scrolls away
   $('#view').addEventListener('scroll', (e) => e.currentTarget.classList.toggle('scrolled', e.currentTarget.scrollTop > 200), { passive: true });
 
-  // cursor spotlight on rows, cards and sidebar items
-  document.addEventListener('pointermove', (e) => {
-    const el = e.target.closest?.('.row:not(.head), .pl, .card-art');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
   addEventListener('resize', () => moveIndicator($('.panel-tabs')));
   document.fonts.ready.then(() => moveIndicator($('.panel-tabs')));
   $('#openSettings').onclick = () => {
