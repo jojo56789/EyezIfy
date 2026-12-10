@@ -197,7 +197,9 @@ async function api(path, opts = {}) {
   const text = await r.text();
   let j = null;
   try { j = text ? JSON.parse(text) : null; } catch { /* play endpoint may answer with empty/non-JSON body */ }
-  if (!r.ok) throw new Error(j?.error?.message || `Spotify error ${r.status}`);
+  // Development-mode apps answer 403 in plain text for accounts not added under User Management
+  if (r.status === 403 && !j) throw new Error('Spotify refused this account. Add it under User Management in your app on developer.spotify.com, then reconnect.');
+  if (!r.ok) throw new Error(j?.error?.message || text.slice(0, 160) || `Spotify error ${r.status}`);
   return j;
 }
 
